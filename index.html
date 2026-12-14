@@ -67,6 +67,10 @@
     background-repeat: no-repeat;
   }
   .filtros select:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+  .compartir { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .compartir button { min-height: 44px; padding: .6rem .85rem; border: 0; border-radius: 10px; background: var(--acento); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  .compartir button:disabled { opacity: .5; cursor: not-allowed; }
+  .compartir-status { color: var(--suave); font-size: .82rem; }
 
   main {
     width: min(100%, 1180px);
@@ -191,8 +195,12 @@
 
 <div class="filtros">
   <div>
-    <label for="filtro-clase">Clases</label>
+    <label for="filtro-clase">Grupo</label>
     <select id="filtro-clase"></select>
+  </div>
+  <div class="compartir">
+    <button id="copiar-enlace" type="button" disabled>Copiar enlace del grupo</button>
+    <span id="compartir-status" class="compartir-status" role="status" aria-live="polite"></span>
   </div>
 </div>
 
@@ -218,8 +226,8 @@ const FIGURAS = [
   { nombre: "Clase 4", estilo: "Bachata", clase: "Bachata 2", video: "https://youtube.com/shorts/9WtfFcNz7GA", notas: "" },
   { nombre: "Clase 5", estilo: "Bachata", clase: "Bachata 2", video: "https://youtube.com/shorts/4B7djDy_hFQ", notas: "" },
   { nombre: "Clase 6", estilo: "Bachata", clase: "Bachata 2", video: "https://youtube.com/shorts/_6R2cqAEBZE", notas: "" },
-  { nombre: "Clase 7", estilo: "Bachata", clase: "Bachata 2", video: "https://youtube.com/shorts/DWz1DCen-rQ", notas: "" },
-  { nombre: "Clase 8", estilo: "Bachata", clase: "Bachata 2", video: "https://youtube.com/shorts/0g1k3r5J6xA", notas: "" },
+  { nombre: "Clase 7", estilo: "Bachata", clase: "Bachata 2", video: "https://youtube.com/shorts/0swvTvCdp6Q", notas: "" },
+  { nombre: "Clase 8", estilo: "Bachata", clase: "Bachata 2", video: "https://youtube.com/shorts/I6CXWujH7Wg", notas: "" },
   { nombre: "Clase 9", estilo: "Bachata", clase: "Bachata 2", video: "https://youtube.com/shorts/WF_DbkUdIEM", notas: "" },
   { nombre: "Clase 10", estilo: "Bachata", clase: "Bachata 2", video: "https://youtube.com/shorts/FtYoWVw8GH8", notas: "" },
   { nombre: "Clase 11", estilo: "Bachata", clase: "Bachata 2", video: "https://youtube.com/shorts/LOKR1bautlU", notas: "" },
@@ -235,8 +243,8 @@ const FIGURAS = [
   { nombre: "Clase 6", estilo: "Bachata", clase: "Bachata 3", video: "https://youtube.com/shorts/WY57uSD7Azc", notas: "" },
   { nombre: "Clase 7", estilo: "Bachata", clase: "Bachata 3", video: "https://youtube.com/shorts/q45NinZdt-A", notas: "" },
   { nombre: "Clase 8", estilo: "Bachata", clase: "Bachata 3", video: "https://youtube.com/shorts/Ns2qDRD8dxw", notas: "" },
-  { nombre: "Clase 9", estilo: "Bachata", clase: "Bachata 3", video: "https://youtube.com/shorts/4X2jWq0Zf6A", notas: "" },
-  { nombre: "Clase 10", estilo: "Bachata", clase: "Bachata 3", video: "https://youtube.com/shorts/7nY1v8p5G2E", notas: "" },
+  { nombre: "Clase 9", estilo: "Bachata", clase: "Bachata 3", video: "https://youtube.com/shorts/49YZ3wjb9QY", notas: "" },
+  { nombre: "Clase 10", estilo: "Bachata", clase: "Bachata 3", video: "", notas: "" },
   
   // ---------- LINEA 1 ----------
   { nombre: "Clase 1", estilo: "Salsa", clase: "Línea 1", video: "https://youtube.com/shorts/3KILgpCBQXA", notas: "" },
@@ -249,6 +257,8 @@ const FIGURAS = [
   { nombre: "Clase 8", estilo: "Salsa", clase: "Línea 1", video: "https://youtube.com/shorts/hUYQ5yF68jQ", notas: "" },
   { nombre: "Clase 9", estilo: "Salsa", clase: "Línea 1", video: "https://youtube.com/shorts/pgRbtoWorZ0", notas: "" },
   { nombre: "Clase 10", estilo: "Salsa", clase: "Línea 1", video: "https://youtube.com/shorts/AxNFm0BAuZ0", notas: "" },
+  { nombre: "Clase 11", estilo: "Salsa", clase: "Línea 1", video: "https://youtube.com/shorts/ujgpuxnuPaY", notas: "" },
+  { nombre: "Clase 12", estilo: "Salsa", clase: "Línea 1", video: "", notas: "" },
 
   // ---------- LINEA 2 ----------
   { nombre: "Clase 1", estilo: "Salsa", clase: "Línea 2", video: "https://youtube.com/shorts/8d36-Ik_Oyo", notas: "" },
@@ -275,6 +285,11 @@ const CLASES = [
 ];
 /* ========================================================== */
 
+// Los enlaces ?clase=... abren una sola clase y bloquean el selector.
+const parametros = new URLSearchParams(location.search);
+const claseCompartida = parametros.get("clase");
+const grupoBloqueado = CLASES.some(n => n.nombre === claseCompartida) ? claseCompartida : "";
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -286,12 +301,35 @@ function youtubeId(url) {
 }
 
 function actualizarClases() {
-  const nombres = CLASES.map(n => n.nombre);
+  const nombres = grupoBloqueado ? [grupoBloqueado] : CLASES.map(n => n.nombre);
   const actual = $("filtro-clase").value;
   $("filtro-clase").innerHTML =
-    `<option value="">Elige una clase</option>` +
+    (grupoBloqueado ? "" : `<option value="">Elige un grupo para ver sus vídeos</option>`) +
     nombres.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
-  if (nombres.includes(actual)) $("filtro-clase").value = actual;
+  if (grupoBloqueado) {
+    $("filtro-clase").value = grupoBloqueado;
+    $("filtro-clase").disabled = true;
+  } else if (nombres.includes(actual)) $("filtro-clase").value = actual;
+}
+
+function actualizarEnlace() {
+  const clase = grupoBloqueado || $("filtro-clase").value;
+  $("copiar-enlace").disabled = !clase;
+  $("compartir-status").textContent = grupoBloqueado ? `Vista limitada a ${grupoBloqueado}` : "";
+}
+
+async function copiarEnlace() {
+  const clase = grupoBloqueado || $("filtro-clase").value;
+  if (!clase) return;
+  const enlace = new URL(location.href);
+  enlace.search = "";
+  enlace.searchParams.set("clase", clase);
+  try {
+    await navigator.clipboard.writeText(enlace.href);
+    $("compartir-status").textContent = "Enlace copiado";
+  } catch {
+    $("compartir-status").textContent = enlace.href;
+  }
 }
 
 function medio(video) {
@@ -390,13 +428,15 @@ document.addEventListener("play", (e) => {
   pausarOtros(e.target);
 }, true);
 
-$("filtro-clase").addEventListener("change", render);
+$("filtro-clase").addEventListener("change", () => { actualizarEnlace(); render(); });
+$("copiar-enlace").addEventListener("click", copiarEnlace);
 $("contenido").addEventListener("click", (e) => {
   const button = e.target.closest(".youtube-preview");
   if (button) reproducirYouTube(button);
 });
 
 actualizarClases();
+actualizarEnlace();
 render();
 </script>
 </body>
