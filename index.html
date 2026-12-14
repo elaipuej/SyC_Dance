@@ -6,31 +6,37 @@
 <title>Clases de baile · SyC Dance Academy</title>
 <style>
   :root {
-    --fondo: #faf7f5;
+    --fondo: #f7f4f8;
     --superficie: #ffffff;
-    --texto: #2b2330;
-    --suave: #7a7185;
-    --acento: #a100b8;
-    --borde: #e7e0e5;
+    --texto: #251b2c;
+    --suave: #716779;
+    --acento: #9c12b2;
+    --acento-claro: #f6e8fa;
+    --borde: #e9e1eb;
   }
+  :root[data-estilo="salsa"] { --acento: #008f99; --acento-claro: #e1f4f3; }
+  :root[data-estilo="bachata"] { --acento: #9c12b2; --acento-claro: #f6e8fa; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--fondo);
+    background: radial-gradient(ellipse at 8% 0%, #f4e7f8 0, transparent 34rem), var(--fondo);
     color: var(--texto);
     line-height: 1.4;
   }
 
   header {
-    padding: calc(1.25rem + env(safe-area-inset-top)) 1rem 1rem;
+    width: min(100%, 1180px);
+    margin: 0 auto;
+    padding: calc(2rem + env(safe-area-inset-top)) 1rem 1.5rem;
     padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
     text-align: center;
   }
-  header img.logo { display: block; width: 100%; max-width: 240px; height: auto; margin: 0 auto .75rem; }
-  header h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
-  header p { margin: .3rem 0 0; color: var(--suave); font-size: .95rem; }
+  header img.logo { display: block; width: 100%; max-width: 260px; height: auto; margin: 0 auto 1rem; border-radius: 16px; background: #fff; box-shadow: 0 8px 26px rgb(61 30 72 / 10%); }
+  header h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.45rem); letter-spacing: -0.04em; line-height: 1.08; }
+  header p { margin: .55rem 0 0; color: var(--suave); font-size: 1rem; }
+  .ceja { display: inline-flex; align-items: center; gap: .4rem; margin-bottom: .55rem; padding: .3rem .65rem; border-radius: 999px; background: var(--acento-claro); color: var(--acento); font-size: .72rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
 
   /* Barra de filtros fija arriba al hacer scroll */
   .filtros {
@@ -40,8 +46,11 @@
     display: grid;
     grid-template-columns: 1fr;
     gap: .6rem;
-    padding: max(.65rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .65rem max(1rem, env(safe-area-inset-left));
-    background: rgb(250 247 245 / 94%);
+    grid-template-columns: minmax(180px, 1fr) auto;
+    align-items: end;
+    gap: .8rem 1rem;
+    padding: max(.65rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
+    background: rgb(247 244 248 / 92%);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--borde);
@@ -79,7 +88,7 @@
   }
   .seccion { margin-bottom: 2rem; }
   .seccion h2 { font-size: 1.1rem; margin: 0 0 .75rem; display: flex; justify-content: space-between; align-items: baseline; }
-  .seccion h2 span { font-size: .8rem; color: var(--suave); font-weight: normal; }
+  .seccion h2 span { padding: .25rem .55rem; border-radius: 999px; background: #eee8f0; color: var(--suave); font-size: .76rem; font-weight: 650; }
 
   /* Móvil: una columna; en pantallas grandes, varias columnas */
   .rejilla { display: grid; grid-template-columns: 1fr; gap: .9rem; }
@@ -88,7 +97,8 @@
     header h1 { font-size: 1.8rem; }
   }
 
-  .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; }
+  .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px rgb(46 26 54 / 6%); transition: transform .18s ease, box-shadow .18s ease; }
+  @media (hover: hover) { .tarjeta:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgb(46 26 54 / 12%); } }
   /* Contenedor del video: formato vertical (shorts) para YouTube, horizontal para archivos locales */
   .medio { position: relative; background: #111; aspect-ratio: 9 / 16; max-height: 70vh; width: 100%; }
   .medio iframe, .medio video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -105,6 +115,7 @@
     cursor: pointer;
   }
   .youtube-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .youtube-preview img { image-rendering: auto; }
   .youtube-preview span {
     position: absolute;
     top: 50%;
@@ -115,7 +126,7 @@
     place-items: center;
     transform: translate(-50%, -50%);
     border-radius: 14px;
-    background: #f00;
+    background: var(--acento);
     color: #fff;
     font-size: 1.5rem;
   }
@@ -125,9 +136,9 @@
     display: flex; align-items: center; justify-content: center;
     background: #f3eef1; color: var(--suave); font-size: .9rem;
   }
-  .cuerpo { padding: .75rem .9rem .9rem; }
-  .cuerpo h3 { margin: 0; font-size: 1.05rem; }
-  .etiqueta { display: inline-block; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--acento); margin-bottom: .25rem; }
+  .cuerpo { padding: .85rem 1rem 1rem; }
+  .cuerpo h3 { margin: 0; font-size: 1.08rem; letter-spacing: -.02em; }
+  .etiqueta { display: inline-block; font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 750; color: var(--acento); margin-bottom: .3rem; }
   .notas { margin: .3rem 0 0; color: var(--suave); font-size: .9rem; }
 
   .vacio { text-align: center; color: var(--suave); padding: 3rem 1rem; }
@@ -140,22 +151,26 @@
 
   @media (max-width: 639px) {
     header {
-      padding: 1rem;
+      padding: 1.25rem 1rem 1.1rem;
       text-align: center;
     }
     header img.logo {
-      width: min(72vw, 240px);
+      width: min(72vw, 260px);
       max-width: 240px;
-      margin: 0 auto;
+      margin: 0 auto .8rem;
     }
-    header h1, header p { display: none; }
+    header h1 { font-size: clamp(1.65rem, 8vw, 2rem); }
+    header p { margin-top: .4rem; font-size: .92rem; }
+    .ceja { margin-bottom: .45rem; }
     .filtros {
+      grid-template-columns: 1fr;
       margin: 0 .75rem;
       padding: .65rem;
       border: 1px solid var(--borde);
       border-radius: 14px;
       box-shadow: 0 5px 18px rgb(43 35 48 / 8%);
     }
+    .compartir button { width: 100%; }
     main { padding-top: 1.25rem; }
     .seccion { margin-bottom: 1.5rem; }
     .seccion h2 { font-size: 1.15rem; }
@@ -189,8 +204,9 @@
 
 <header>
   <img class="logo" src="log.jpeg" alt="SyC Dance Academy">
-  <h1>Clases de baile</h1>
-  <p>Figuras de salsa y bachata por clases</p>
+  <span class="ceja">SyC Dance Academy</span>
+  <h1 id="titulo-pagina">Tus clases de baile</h1>
+  <p id="subtitulo-pagina">Vídeos y figuras para practicar salsa y bachata.</p>
 </header>
 
 <div class="filtros">
@@ -319,8 +335,14 @@ function actualizarClases() {
 
 function actualizarEnlace() {
   const clase = grupoBloqueado || $("filtro-clase").value;
+  const estilo = CLASES.find(n => n.nombre === clase)?.estilo.toLowerCase() || "bachata";
+  document.documentElement.dataset.estilo = estilo;
   $("copiar-enlace").disabled = !clase;
   $("compartir-status").textContent = grupoBloqueado ? `Vista limitada a ${grupoBloqueado}` : "";
+  $("titulo-pagina").textContent = clase ? `Vídeos de ${clase}` : "Tus clases de baile";
+  $("subtitulo-pagina").textContent = clase
+    ? "Repasa las figuras de clase y practica a tu ritmo."
+    : "Elige tu grupo y encuentra aquí las figuras para practicar.";
 }
 
 async function copiarEnlace() {
@@ -343,7 +365,7 @@ function medio(video) {
   if (id) {
     return `<div class="medio">
       <button class="youtube-preview" type="button" data-youtube-id="${esc(id)}" aria-label="Reproducir video de YouTube">
-        <img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="" loading="lazy">
+        <img src="https://i.ytimg.com/vi/${esc(id)}/maxresdefault.jpg" data-thumbnail-quality="maxres" alt="Miniatura del vídeo" loading="lazy" decoding="async">
         <span aria-hidden="true">▶</span>
       </button>
     </div>`;
@@ -439,6 +461,12 @@ $("contenido").addEventListener("click", (e) => {
   const button = e.target.closest(".youtube-preview");
   if (button) reproducirYouTube(button);
 });
+$("contenido").addEventListener("error", (e) => {
+  const imagen = e.target;
+  if (!(imagen instanceof HTMLImageElement) || imagen.dataset.thumbnailQuality !== "maxres") return;
+  imagen.dataset.thumbnailQuality = "hq";
+  imagen.src = `https://i.ytimg.com/vi/${encodeURIComponent(imagen.closest(".youtube-preview").dataset.youtubeId)}/hqdefault.jpg`;
+}, true);
 
 actualizarClases();
 actualizarEnlace();
