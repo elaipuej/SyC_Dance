@@ -80,14 +80,6 @@
   .compartir button { min-height: 44px; padding: .6rem .85rem; border: 0; border-radius: 10px; background: var(--acento); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
   .compartir button:disabled { opacity: .5; cursor: not-allowed; }
   .compartir-status { color: var(--suave); font-size: .82rem; }
-  .musica-control {
-    position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 20;
-    display: inline-flex; align-items: center; gap: .55rem; min-height: 46px; padding: .65rem .9rem;
-    border: 1px solid rgb(255 255 255 / 55%); border-radius: 999px; background: #2b2030; color: #fff;
-    box-shadow: 0 8px 24px rgb(34 20 40 / 24%); font: inherit; font-size: .88rem; font-weight: 650; cursor: pointer;
-  }
-  .musica-control:hover { transform: translateY(-1px); }
-  .musica-control:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
 
   main {
     width: min(100%, 1180px);
@@ -212,7 +204,6 @@
 
 <header>
   <img class="logo" src="log.jpeg" alt="SyC Dance Academy">
-  <span class="ceja">SyC Dance Academy</span>
   <h1 id="titulo-pagina">Tus clases de baile</h1>
   <p id="subtitulo-pagina">Vídeos y figuras para practicar salsa y bachata.</p>
 </header>
@@ -229,11 +220,6 @@
 </div>
 
 <main id="contenido"></main>
-
-<audio id="musica-fondo" loop preload="none"></audio>
-<button id="control-musica" class="musica-control" type="button" aria-pressed="false" aria-label="Activar música de fondo a volumen bajo">
-  <span aria-hidden="true">♪</span><span id="texto-musica">Activar música suave</span>
-</button>
 
 <footer>SyC Dance Academy</footer>
 
@@ -350,27 +336,12 @@ function actualizarEnlace() {
   const clase = grupoBloqueado || $("filtro-clase").value;
   const estilo = CLASES.find(n => n.nombre === clase)?.estilo.toLowerCase() || "bachata";
   document.documentElement.dataset.estilo = estilo;
-  const pista = estilo === "salsa"
-    ? "UN SUEÑO Y NADA MAS.mp3"
-    : "Xavi, Manuel Turizo - En Privado (Official Video) - Xavi Oficial.mp3";
-  const urlPista = new URL(pista, location.href).href;
-  const estabaSonando = !musica.paused;
-  if (musica.src !== urlPista) {
-    musica.src = urlPista;
-    if (estabaSonando) musica.play().catch(() => {});
-  }
   $("copiar-enlace").disabled = !clase;
   $("compartir-status").textContent = grupoBloqueado ? `Vista limitada a ${grupoBloqueado}` : "";
   $("titulo-pagina").textContent = clase ? `Vídeos de ${clase}` : "Tus clases de baile";
   $("subtitulo-pagina").textContent = clase
     ? "Repasa las figuras de clase y practica a tu ritmo."
     : "Elige tu grupo y encuentra aquí las figuras para practicar.";
-}
-
-function actualizarControlMusica(sonando) {
-  controlMusica.setAttribute("aria-pressed", String(sonando));
-  controlMusica.setAttribute("aria-label", sonando ? "Pausar música de fondo" : "Activar música de fondo a volumen bajo");
-  $("texto-musica").textContent = sonando ? "Pausar música" : "Activar música suave";
 }
 
 async function copiarEnlace() {
@@ -485,22 +456,6 @@ document.addEventListener("play", (e) => {
 
 $("filtro-clase").addEventListener("change", () => { actualizarEnlace(); render(); });
 $("copiar-enlace").addEventListener("click", copiarEnlace);
-const musica = $("musica-fondo");
-const controlMusica = $("control-musica");
-musica.volume = 0.12;
-controlMusica.addEventListener("click", async () => {
-  if (musica.paused) {
-    try {
-      await musica.play();
-      actualizarControlMusica(true);
-    } catch {
-      $("texto-musica").textContent = "No se pudo reproducir";
-    }
-  } else {
-    musica.pause();
-    actualizarControlMusica(false);
-  }
-});
 $("contenido").addEventListener("click", (e) => {
   const button = e.target.closest(".youtube-preview");
   if (button) reproducirYouTube(button);
@@ -514,9 +469,6 @@ $("contenido").addEventListener("error", (e) => {
 
 actualizarClases();
 actualizarEnlace();
-musica.play().then(() => actualizarControlMusica(true)).catch(() => {
-  $("texto-musica").textContent = "Toca para activar música";
-});
 render();
 </script>
 </body>
